@@ -16,7 +16,7 @@
                 radial-gradient(at 100% 100%, rgba(196, 181, 253, 0.35) 0px, transparent 50%);
         }
         .glass-card {
-            background: rgba(255, 255, 255, 0.88);
+            background: rgba(255, 255, 255, 0.92);
             backdrop-filter: blur(20px);
             border: 1.5px solid rgba(255, 255, 255, 0.95);
             box-shadow: 0 20px 40px -15px rgba(30, 58, 138, 0.15);
@@ -25,9 +25,9 @@
 </head>
 <body class="min-h-screen flex items-center justify-center p-4 text-gray-800">
 
-    <div class="glass-card w-full max-w-md rounded-[2rem] p-6 sm:p-7 space-y-5">
+    <div class="glass-card w-full max-w-lg rounded-[2rem] p-6 space-y-4">
         <!-- Header -->
-        <div class="flex items-center justify-between border-b border-gray-100 pb-4">
+        <div class="flex items-center justify-between border-b border-gray-100 pb-3.5">
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-md">
                     <i class="ph-fill ph-identification-card text-2xl"></i>
@@ -43,29 +43,53 @@
         </div>
 
         <!-- กล่องสถานะ -->
-        <div id="statusBox" class="p-4 rounded-2xl bg-sky-50 border border-sky-200 flex items-center gap-3 text-sky-900">
+        <div id="statusBox" class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 flex items-center gap-3 text-sky-900">
             <i id="statusIcon" class="ph ph-spinner-gap animate-spin text-2xl text-sky-600 flex-shrink-0"></i>
             <div class="text-xs sm:text-sm font-medium" id="statusText">กำลังเชื่อมต่อเครื่องอ่านบัตร...</div>
         </div>
 
-        <!-- กล่องแสดงข้อมูลบัตรเมื่ออ่านสำเร็จ -->
-        <div id="cardResultBox" class="hidden bg-white rounded-2xl border border-emerald-200 p-4 space-y-2.5 text-sm shadow-sm">
-            <div class="flex justify-between border-b border-gray-100 pb-2">
+        <!-- กล่องแสดงข้อมูลบัตรครบถ้วน -->
+        <div id="cardResultBox" class="hidden bg-white rounded-2xl border border-emerald-200 p-4 space-y-2.5 text-xs sm:text-sm shadow-sm">
+            <div class="flex justify-between items-center border-b border-gray-100 pb-2">
                 <span class="text-gray-400 text-xs">เลขประจำตัวประชาชน</span>
                 <span class="font-mono font-bold text-indigo-700 text-base" id="resCid">-</span>
             </div>
-            <div class="flex justify-between border-b border-gray-100 pb-2">
-                <span class="text-gray-400 text-xs">ชื่อ-นามสกุล</span>
-                <span class="font-bold text-gray-900" id="resName">-</span>
+            <div class="border-b border-gray-100 pb-2">
+                <div class="flex justify-between">
+                    <span class="text-gray-400 text-xs">ชื่อ-นามสกุล (ไทย)</span>
+                    <span class="font-bold text-gray-900 text-right" id="resName">-</span>
+                </div>
+                <div class="flex justify-between mt-0.5">
+                    <span class="text-gray-400 text-[11px]">ชื่อ-นามสกุล (อังกฤษ)</span>
+                    <span class="font-medium text-gray-600 text-xs text-right" id="resNameEn">-</span>
+                </div>
             </div>
-            <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <div class="grid grid-cols-3 gap-2 border-b border-gray-100 pb-2">
                 <div>
-                    <span class="text-gray-400 text-xs block">เพศ</span>
+                    <span class="text-gray-400 text-[11px] block">เพศ</span>
                     <span class="font-semibold text-gray-800" id="resGender">-</span>
                 </div>
-                <div class="text-right">
-                    <span class="text-gray-400 text-xs block">วันเกิด (ค.ศ.)</span>
+                <div>
+                    <span class="text-gray-400 text-[11px] block">วันเกิด</span>
                     <span class="font-semibold text-gray-800" id="resDob">-</span>
+                </div>
+                <div class="text-right">
+                    <span class="text-gray-400 text-[11px] block">ศาสนา</span>
+                    <span class="font-semibold text-teal-700" id="resReligion">-</span>
+                </div>
+            </div>
+            <div class="border-b border-gray-100 pb-2">
+                <span class="text-gray-400 text-[11px] block mb-0.5">ที่อยู่ตามทะเบียนบ้าน</span>
+                <p class="font-medium text-gray-800 text-xs leading-relaxed" id="resAddress">-</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-0.5 text-xs">
+                <div>
+                    <span class="text-gray-400 text-[11px] block">วันออกบัตร / วันหมดอายุ</span>
+                    <span class="font-semibold text-gray-700" id="resCardDates">-</span>
+                </div>
+                <div class="text-right">
+                    <span class="text-gray-400 text-[11px] block">สถานที่ออกบัตร</span>
+                    <span class="font-medium text-gray-600 truncate block" id="resIssuer">-</span>
                 </div>
             </div>
         </div>
@@ -104,13 +128,13 @@
             txt.innerText = text;
 
             if (type === "loading") {
-                box.className = "p-4 rounded-2xl bg-sky-50 border border-sky-200 flex items-center gap-3 text-sky-900";
+                box.className = "p-3.5 rounded-2xl bg-sky-50 border border-sky-200 flex items-center gap-3 text-sky-900";
                 icon.className = "ph ph-spinner-gap animate-spin text-2xl text-sky-600 flex-shrink-0";
             } else if (type === "success") {
-                box.className = "p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-emerald-900";
+                box.className = "p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-emerald-900";
                 icon.className = "ph-fill ph-check-circle text-2xl text-emerald-500 flex-shrink-0";
             } else {
-                box.className = "p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-3 text-rose-900";
+                box.className = "p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-3 text-rose-900";
                 icon.className = "ph-fill ph-warning-octagon text-2xl text-rose-500 flex-shrink-0";
             }
         }
@@ -128,11 +152,18 @@
                 btnRetry.disabled = false;
 
                 if (json && json.success && json.data) {
-                    lastCardPayload = json.data;
-                    document.getElementById("resCid").innerText = json.data.cid || "-";
-                    document.getElementById("resName").innerText = json.data.fullName || "-";
-                    document.getElementById("resGender").innerText = json.data.gender || "-";
-                    document.getElementById("resDob").innerText = json.data.dob || "-";
+                    const d = json.data;
+                    lastCardPayload = d;
+                    document.getElementById("resCid").innerText = d.cid || "-";
+                    document.getElementById("resName").innerText = d.fullName || "-";
+                    document.getElementById("resNameEn").innerText = d.fullNameEn || "-";
+                    document.getElementById("resGender").innerText = d.gender || "-";
+                    document.getElementById("resDob").innerText = d.dobDisplay || d.dob || "-";
+                    document.getElementById("resReligion").innerText = d.religion || "-";
+                    document.getElementById("resAddress").innerText = d.address || "-";
+                    document.getElementById("resCardDates").innerText = `${d.issueDateDisplay || "-"} ถึง ${d.expireDateDisplay || "-"}`;
+                    document.getElementById("resIssuer").innerText = d.issuer || "-";
+
                     document.getElementById("cardResultBox").classList.remove("hidden");
                     document.getElementById("btnSendManual").classList.remove("hidden");
 
@@ -157,7 +188,7 @@
                 }, "*");
 
                 if (autoClose) {
-                    setTimeout(() => window.close(), 900);
+                    setTimeout(() => window.close(), 1000);
                 }
             } else {
                 setStatus("error", "ไม่พบหน้าต่างหลักที่เปิดป๊อปอัปนี้ กรุณาเปิดจากปุ่มในระบบคลินิก");

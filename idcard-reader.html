@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>อ่านบัตรประจำตัวประชาชน - ClinicCare+</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #f0f7ff;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(125, 211, 252, 0.4) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(196, 181, 253, 0.35) 0px, transparent 50%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 20px 40px -15px rgba(30, 58, 138, 0.15);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 text-gray-800">
+
+    <div class="glass-card w-full max-w-md rounded-[2rem] p-6 sm:p-7 space-y-5">
+        <!-- Header -->
+        <div class="flex items-center justify-between border-b border-gray-100 pb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shadow-md">
+                    <i class="ph-fill ph-identification-card text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-gray-900 text-base">อ่านบัตรประจำตัวประชาชน</h1>
+                    <p class="text-xs text-gray-500">Smart Card Reader Bridge</p>
+                </div>
+            </div>
+            <button type="button" onclick="window.close()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 flex items-center justify-center transition-colors">
+                <i class="ph ph-x font-bold"></i>
+            </button>
+        </div>
+
+        <!-- กล่องสถานะ -->
+        <div id="statusBox" class="p-4 rounded-2xl bg-sky-50 border border-sky-200 flex items-center gap-3 text-sky-900">
+            <i id="statusIcon" class="ph ph-spinner-gap animate-spin text-2xl text-sky-600 flex-shrink-0"></i>
+            <div class="text-xs sm:text-sm font-medium" id="statusText">กำลังเชื่อมต่อเครื่องอ่านบัตร...</div>
+        </div>
+
+        <!-- กล่องแสดงข้อมูลบัตรเมื่ออ่านสำเร็จ -->
+        <div id="cardResultBox" class="hidden bg-white rounded-2xl border border-emerald-200 p-4 space-y-2.5 text-sm shadow-sm">
+            <div class="flex justify-between border-b border-gray-100 pb-2">
+                <span class="text-gray-400 text-xs">เลขประจำตัวประชาชน</span>
+                <span class="font-mono font-bold text-indigo-700 text-base" id="resCid">-</span>
+            </div>
+            <div class="flex justify-between border-b border-gray-100 pb-2">
+                <span class="text-gray-400 text-xs">ชื่อ-นามสกุล</span>
+                <span class="font-bold text-gray-900" id="resName">-</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-0.5">
+                <div>
+                    <span class="text-gray-400 text-xs block">เพศ</span>
+                    <span class="font-semibold text-gray-800" id="resGender">-</span>
+                </div>
+                <div class="text-right">
+                    <span class="text-gray-400 text-xs block">วันเกิด (ค.ศ.)</span>
+                    <span class="font-semibold text-gray-800" id="resDob">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- คำแนะนำกรณีโปรแกรมตัวกลางยังไม่เปิด -->
+        <div id="serviceHelpBox" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900 space-y-1">
+            <p class="font-bold flex items-center gap-1"><i class="ph-fill ph-warning-circle text-amber-500 text-base"></i> ไม่สามารถเชื่อมต่อโปรแกรมอ่านบัตรได้</p>
+            <p class="text-amber-800">กรุณาตรวจสอบว่าได้เปิดไฟล์ <b>start_card_reader.bat</b> บนเครื่องคอมพิวเตอร์แล้ว และเสียบบัตรให้แน่นก่อนกด "อ่านบัตรอีกครั้ง"</p>
+        </div>
+
+        <!-- ปุ่มควบคุม -->
+        <div class="flex gap-2.5 pt-1">
+            <button type="button" id="btnRetryRead" onclick="readCardNow()" class="flex-1 py-3 rounded-full bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white text-sm font-bold shadow-md flex items-center justify-center gap-2 transition-all">
+                <i class="ph-bold ph-arrows-clockwise text-lg"></i> อ่านบัตรอีกครั้ง
+            </button>
+            <button type="button" id="btnSendManual" onclick="sendDataToOpener(true)" class="hidden flex-1 py-3 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-md flex items-center justify-center gap-2 transition-all">
+                <i class="ph-bold ph-check-circle text-lg"></i> ใช้ข้อมูลนี้
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const READER_PORT = params.get("port") || "8181";
+        const READER_URL = `http://127.0.0.1:${READER_PORT}/read`;
+        let lastCardPayload = null;
+
+        document.addEventListener("DOMContentLoaded", function() {
+            readCardNow();
+        });
+
+        function setStatus(type, text) {
+            const box = document.getElementById("statusBox");
+            const icon = document.getElementById("statusIcon");
+            const txt = document.getElementById("statusText");
+            txt.innerText = text;
+
+            if (type === "loading") {
+                box.className = "p-4 rounded-2xl bg-sky-50 border border-sky-200 flex items-center gap-3 text-sky-900";
+                icon.className = "ph ph-spinner-gap animate-spin text-2xl text-sky-600 flex-shrink-0";
+            } else if (type === "success") {
+                box.className = "p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 text-emerald-900";
+                icon.className = "ph-fill ph-check-circle text-2xl text-emerald-500 flex-shrink-0";
+            } else {
+                box.className = "p-4 rounded-2xl bg-rose-50 border border-rose-200 flex items-center gap-3 text-rose-900";
+                icon.className = "ph-fill ph-warning-octagon text-2xl text-rose-500 flex-shrink-0";
+            }
+        }
+
+        async function readCardNow() {
+            const btnRetry = document.getElementById("btnRetryRead");
+            const helpBox = document.getElementById("serviceHelpBox");
+            btnRetry.disabled = true;
+            helpBox.classList.add("hidden");
+            setStatus("loading", "กำลังอ่านข้อมูลจากชิปบัตรประชาชน...");
+
+            try {
+                const res = await fetch(READER_URL, { method: "GET", cache: "no-store" });
+                const json = await res.json();
+                btnRetry.disabled = false;
+
+                if (json && json.success && json.data) {
+                    lastCardPayload = json.data;
+                    document.getElementById("resCid").innerText = json.data.cid || "-";
+                    document.getElementById("resName").innerText = json.data.fullName || "-";
+                    document.getElementById("resGender").innerText = json.data.gender || "-";
+                    document.getElementById("resDob").innerText = json.data.dob || "-";
+                    document.getElementById("cardResultBox").classList.remove("hidden");
+                    document.getElementById("btnSendManual").classList.remove("hidden");
+
+                    setStatus("success", "อ่านข้อมูลสำเร็จ! กำลังส่งเข้าหน้าหลัก...");
+                    sendDataToOpener(true);
+                } else {
+                    setStatus("error", (json && json.message) ? json.message : "ไม่พบข้อมูลบัตรประชาชน");
+                }
+            } catch (err) {
+                btnRetry.disabled = false;
+                helpBox.classList.remove("hidden");
+                setStatus("error", "ไม่สามารถเชื่อมต่อเครื่องอ่านบัตรบนเครื่องนี้ได้");
+            }
+        }
+
+        function sendDataToOpener(autoClose = true) {
+            if (!lastCardPayload) return;
+            if (window.opener && !window.opener.closed) {
+                window.opener.postMessage({
+                    type: "THAI_ID_CARD_DATA",
+                    payload: lastCardPayload
+                }, "*");
+
+                if (autoClose) {
+                    setTimeout(() => window.close(), 900);
+                }
+            } else {
+                setStatus("error", "ไม่พบหน้าต่างหลักที่เปิดป๊อปอัปนี้ กรุณาเปิดจากปุ่มในระบบคลินิก");
+            }
+        }
+    </script>
+</body>
+</html>
